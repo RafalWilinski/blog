@@ -1,72 +1,66 @@
-/* Figures for the harness teardown post.
-   The post body keeps the blog's monospace prose. Figures borrow Runlayer's look: warm two-tone paper,
-   Geist at regular weight, one Fragment Mono overline per figure, hairline rules, no fills or cards.
-   The three harness hues are the only color. Everything is scoped under .td (or prefixed td-). */
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Fragment+Mono&display=swap");
-
+/* Keep these values in hex. The canvases read the same palette as the DOM. */
 :root {
-	--td-bg: #fafafa;
+	--td-bg: #ffffff;
 	--td-paper: #ffffff;
-	--td-mat: #f5f3ef;
-	--td-grid: #e7e4df;
-	--td-ink: #191615;
-	--td-ink2: #5b5856;
-	--td-ink3: #75726f;
-	--td-rule: #dbd8d5;
-	--td-track: #e4e1dc;
-	--td-link: #567b76;
-	--td-cx: #0b8a72;
-	--td-cc: #c4551f;
-	--td-pi: #6b4bd6;
+	--td-mat: #f7f7f7;
+	--td-grid: #e2e2e2;
+	--td-ink: #151515;
+	--td-ink2: #494949;
+	--td-ink3: #636363;
+	--td-rule: #d6d6d6;
+	--td-track: #e5e5e5;
+	--td-link: #106956;
+	--td-cx: #006d5b;
+	--td-cc: #a74213;
+	--td-pi: #6041b4;
 	--td-cxs: #d3eee8;
 	--td-ccs: #f7ddcf;
 	--td-pis: #e4dcfa;
-	--td-sys: #3e5c80;
-	--td-tools: #8da4bf;
-	--td-mem: #2e98a6;
-	--td-user: #dda020;
-	--td-asst: #8c8884;
-	--td-call: #d04862;
-	--td-res: #97ad45;
-	--td-sum: #2e78de;
-	--td-free: #e7e4df;
-	--td-hit: #2b9a5f;
-	--td-miss: #d4433b;
-	--td-write: #dd8619;
-	--td-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
-	--td-over: "Fragment Mono", "Geist Mono", ui-monospace, monospace;
-	--td-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	--td-sys: #93aeca;
+	--td-tools: #c3d4e5;
+	--td-mem: #81c7c3;
+	--td-user: #ecc479;
+	--td-asst: #bbbbbe;
+	--td-call: #e79eaa;
+	--td-res: #a6c58d;
+	--td-sum: #3062b2;
+	--td-free: #e3e3e3;
+	--td-hit: #167246;
+	--td-miss: #b42c35;
+	--td-write: #945100;
+	--td-sans: system-ui, -apple-system, sans-serif;
+	--td-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 :root[data-theme="dark"] {
-	--td-bg: #1d1f20;
-	--td-paper: #242221;
-	--td-mat: #191615;
-	--td-grid: #2b2827;
-	--td-ink: #f5f3ef;
-	--td-ink2: #b3b1ae;
-	--td-ink3: #8f8d8a;
-	--td-rule: #3a3736;
-	--td-track: #33302f;
-	--td-link: #d482ab;
-	--td-cx: #2cc4a6;
-	--td-cc: #f0834e;
-	--td-pi: #9c84ff;
+	--td-bg: #121212;
+	--td-paper: #121212;
+	--td-mat: #1b1b1b;
+	--td-grid: #343434;
+	--td-ink: #f4f4f4;
+	--td-ink2: #c5c5c5;
+	--td-ink3: #a0a0a0;
+	--td-rule: #414141;
+	--td-track: #383838;
+	--td-link: #75d3c4;
+	--td-cx: #64cdb4;
+	--td-cc: #f39c70;
+	--td-pi: #b5a3f8;
 	--td-cxs: #123b34;
 	--td-ccs: #432516;
 	--td-pis: #2c2452;
-	--td-sys: #6f93c2;
-	--td-tools: #55677f;
-	--td-mem: #3fb9c8;
-	--td-user: #edb43f;
-	--td-asst: #8a8683;
-	--td-call: #f06a84;
-	--td-res: #a9c356;
-	--td-sum: #5c9bff;
-	--td-free: #2b2827;
-	--td-hit: #45c07e;
-	--td-miss: #ff6a61;
-	--td-write: #f3a13e;
+	--td-sys: #36567c;
+	--td-tools: #4b6884;
+	--td-mem: #276560;
+	--td-user: #735425;
+	--td-asst: #515158;
+	--td-call: #844454;
+	--td-res: #426437;
+	--td-sum: #80adf8;
+	--td-free: #303030;
+	--td-hit: #6ac998;
+	--td-miss: #ff8d88;
+	--td-write: #ebb45e;
 }
 
 /* harness names and evidence tags inside the prose */
@@ -93,8 +87,8 @@
 	background: currentColor;
 }
 .td-ev {
-	font-family: var(--td-over);
-	font-size: 10px;
+	font-family: var(--td-mono);
+	font-size: 11px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	border: 1px solid var(--td-rule);
@@ -130,9 +124,9 @@
 	color: var(--td-ink);
 }
 .td .tag b {
-	font-family: var(--td-over);
+	font-family: var(--td-mono);
 	font-weight: 400;
-	font-size: 10.5px;
+	font-size: 11px;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--td-ink3);
@@ -388,6 +382,10 @@
 .td .badge.no {
 	color: var(--td-miss);
 }
+.td .pane {
+	display: grid;
+	grid-template-rows: auto 3.5em 1fr;
+}
 .td .pane .meta {
 	font-size: 11.5px;
 	line-height: 1.45;
@@ -396,15 +394,19 @@
 }
 .td pre.term {
 	font-family: var(--td-mono);
-	font-size: 10.5px;
+	font-size: 12px;
 	line-height: 1.55;
 	background: var(--td-mat);
 	color: var(--td-ink);
-	padding: 9px 10px;
+	padding: 12px;
 	margin: 0;
+	min-width: 0;
 	overflow: auto;
-	max-height: 250px;
-	white-space: pre;
+	scrollbar-width: thin;
+	scrollbar-color: var(--td-ink3) transparent;
+	height: 16rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 .td pre.term .dim {
 	color: var(--td-ink3);
@@ -425,7 +427,7 @@
 }
 .td .card .src {
 	font-family: var(--td-mono);
-	font-size: 10px;
+	font-size: 11px;
 	color: var(--td-ink3);
 	margin-bottom: 10px;
 	word-break: break-all;
@@ -457,8 +459,19 @@
 .td .creeds p {
 	margin: 0;
 }
+@container (max-width: 680px) {
+	.td .three {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.td .pane {
+		grid-template-rows: auto auto 1fr;
+	}
+	.td pre.term {
+		height: auto;
+		max-height: 16rem;
+	}
+}
 @container (max-width: 520px) {
-	.td .three,
 	.td .cards,
 	.td .creeds {
 		grid-template-columns: minmax(0, 1fr);
@@ -580,7 +593,7 @@
 	color: var(--td-sum);
 }
 .td .chip.list {
-	color: var(--td-mem);
+	color: var(--td-cx);
 }
 .td .chip.sum {
 	color: var(--td-write);

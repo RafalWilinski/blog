@@ -9,8 +9,8 @@ const C = {};
 const CN = ['bg','paper','mat','grid','ink','ink2','ink3','rule','track','link','cx','cc','pi','cxs','ccs','pis','sys','tools','mem','user','asst','call','res','sum','free','hit','miss','write'];
 function readColors(){ const s = getComputedStyle(root); CN.forEach(n => C[n] = s.getPropertyValue('--td-'+n).trim() || '#888'); }
 readColors();
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-const SANS = "'Geist', 'Inter', system-ui, -apple-system, sans-serif";
+const MONO = "'IBM Plex Mono', ui-monospace, monospace";
+const SANS = "system-ui, -apple-system, sans-serif";
 function font(px, w){ return (w||400)+' '+px+'px '+MONO; }
 function hex(c){ c = c.replace('#',''); if (c.length===3) c = c.split('').map(x=>x+x).join(''); const n = parseInt(c,16); return [(n>>16)&255,(n>>8)&255,n&255]; }
 function mix(a,b,t){ const A=hex(a),B=hex(b); return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'; }
@@ -90,7 +90,14 @@ function seg(id, fn){ const el = document.getElementById(id); const bs = [...el.
 const HN = { cx:'Codex', cc:'Claude Code', pi:'pi' }; const HS = ['cx','cc','pi'];
 function fmtT(n){ n=Math.round(n); if (Math.abs(n)>=1e6) return (n/1e6).toFixed(n%1e6===0?0:2).replace(/\.?0+$/,'')+'M'; if (Math.abs(n)>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K'; return String(n); }
 function lbl(g, text, x, y, o){ o=o||{}; g.font = o.font || font(10.5); g.fillStyle = o.color || C.ink2; g.textAlign = o.align || 'left'; g.textBaseline = o.base || 'middle'; g.fillText(text, x, y); }
-function onColor(c){ if (!c || c[0] !== '#') return '#fff'; const [r,g2,b] = hex(c); const L = (0.299*r + 0.587*g2 + 0.114*b)/255; return L > 0.6 ? '#10151B' : '#FFFFFF'; }
+// Preserve the token count when a request column is too narrow for the full label.
+function requestLabel(g, block, width){
+  const count = fmtT(block.tok);
+  const suffix = ' · ' + count;
+  const available = Math.floor(width / g.measureText('0').width) - suffix.length;
+  if (block.label.length <= available) return block.label + suffix;
+  return available > 1 ? block.label.slice(0, available - 1).trimEnd() + '…' + suffix : count;
+}
 
 const CATN = { sys:'system / instructions', tools:'tool definitions', mem:'memory / context file', user:'user message', asst:'assistant message', call:'tool call', res:'tool result', sum:'summary', think:'reasoning' };
 function hover(f, cv){
@@ -165,7 +172,7 @@ fig('f-race', (f) => {
       g.save(); rr(g, x0, by, bw, bh, 3); g.clip();
       segs.forEach(([k, col]) => { const ww = s[k]/W*bw; if (ww > 0){ g.fillStyle = col; g.fillRect(x, by, ww, bh); x += ww; } });
       g.restore();
-      if (s.drop && s.drop.t > 0){ g.globalAlpha = Math.min(1, s.drop.t); lbl(g, 'compacted ' + fmtT(s.drop.from) + ' → ' + fmtT(ctx(s) - s.live), x + 8, by + bh/2, { color: C.ink, font: font(10.5, 600) }); g.globalAlpha = 1; }
+      if (s.drop && s.drop.t > 0){ g.globalAlpha = Math.min(1, s.drop.t); lbl(g, (narrow ? '' : 'compacted ') + fmtT(s.drop.from) + ' → ' + fmtT(ctx(s) - s.live), sx(trig(hk)) - 6, by + bh/2, { align: 'right', color: C.ink, font: font(10.5, 600) }); g.globalAlpha = 1; }
       if (s.flash > 0){ g.strokeStyle = alpha(C.sum, s.flash); g.lineWidth = 3; rr(g, x0-2, by-2, bw+4, bh+4, 5); g.stroke(); }
       const tx = sx(trig(hk)); g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(tx, by-6); g.lineTo(tx, by+bh+6); g.stroke();
       lbl(g, 'compacts at '+fmtT(trig(hk)), tx - 4, by - 9, { align: 'right', color: C.ink2, font: font(10) });
@@ -287,7 +294,11 @@ fig('f-req', (f) => {
         let sc = C.hit; if (st && k >= st.div) sc = C.write; if (!st) sc = C.write;
         if (y > sweepY && st) sc = C.track;
         g.fillStyle = sc; g.fillRect(x, y, 5, bh - 1);
-        if (bh >= 13 && colW > 120){ g.save(); g.beginPath(); g.rect(x+8, y, colW-8, bh-1); g.clip(); lbl(g, b.label + ' · ' + fmtT(b.tok), x + 13, y + Math.min(bh/2, 9), { color: onColor(C[b.cat]), font: font(9.5, 500) }); g.restore(); }
+        if (bh >= 13 && colW > 120){
+          g.font = font(10, 500);
+          const label = requestLabel(g, b, colW - 18);
+          lbl(g, label, x + 13, y + Math.min(bh/2, 9), { color: b.cat === 'sum' ? C.paper : C.ink, font: g.font });
+        }
         y += bh;
       });
       if (st){ let dy = top; for (let k = 0; k < st.div; k++) dy += bhOf(stacks[hk][k]);
@@ -431,14 +442,15 @@ fig('f-compact', (f) => {
       after.filter(b => b.fresh).forEach(b => { const q = clamp((p - 0.45)/0.55, 0, 1); if (q <= 0) return; const ww = b.tok*sc*q;
         f.hits.push({ x: posA[b.id], y, w: Math.max(3, ww), h: bh, html: '<b>' + (b.re ? 'file re-read from disk' : b.label || CATN[b.cat]) + '</b> · ' + fmt(b.tok) + ' tokens<br>' + HN[h] + ': added by the compaction' });
         g.fillStyle = C[b.cat]; g.globalAlpha = q; g.fillRect(posA[b.id], y, Math.max(0.8, ww-0.8), bh);
-        if (b.re){ g.strokeStyle = onColor(C.res); g.globalAlpha = q*0.5; g.lineWidth = 1; for (let xx = posA[b.id]; xx < posA[b.id]+ww; xx += 4){ g.beginPath(); g.moveTo(xx, y+bh); g.lineTo(xx+6, y); g.stroke(); } }
-        if (b.cat === 'sum' && remote && h === 'cx'){ g.strokeStyle = onColor(C.sum); g.globalAlpha = q*0.6; for (let yy = y+4; yy < y+bh; yy += 5){ g.beginPath(); g.moveTo(posA[b.id], yy); g.lineTo(posA[b.id]+ww, yy); g.stroke(); } }
+        if (b.re){ g.strokeStyle = C.ink; g.globalAlpha = q*0.5; g.lineWidth = 1; for (let xx = posA[b.id]; xx < posA[b.id]+ww; xx += 4){ g.beginPath(); g.moveTo(xx, y+bh); g.lineTo(xx+6, y); g.stroke(); } }
+        if (b.cat === 'sum' && remote && h === 'cx'){ g.strokeStyle = C.paper; g.globalAlpha = q*0.6; for (let yy = y+4; yy < y+bh; yy += 5){ g.beginPath(); g.moveTo(posA[b.id], yy); g.lineTo(posA[b.id]+ww, yy); g.stroke(); } }
         g.globalAlpha = 1; });
       const bt = before.reduce((s,b) => s+b.tok, 0), at = after.reduce((s,b) => s+b.tok, 0);
       const tot = lerp(bt, at, p);
       const ex = x0 + tot*sc; lbl(g, fmtT(tot) + ' tokens', Math.min(ex + 6, x1 - 70), y + bh + 11, { color: C.ink2, font: font(10.5, 600) });
       if (p > 0.95){ const noteTxt = { cx: remote ? 'user msgs + final answer kept, encrypted item' : 'user messages kept, then the summary', cc: 'summary, a short recent tail, files re-read (hatched)', pi: 'summary, then the last 20K+ verbatim' }[h];
-        lbl(g, noteTxt, x0, y + bh + 11, { color: C.ink3, font: font(10) }); }
+        const short = { cc: 'summary, recent tail, files re-read', cx: remote ? 'user + final answer, encrypted item' : 'user messages, then summary', pi: 'summary, then last 20K+ verbatim' }[h];
+        lbl(g, narrow ? short : noteTxt, x0, y + bh + 27, { color: C.ink3, font: font(10) }); }
     });
     $('#cmp-state').textContent = t <= 0 ? 'before' : t >= 1 ? 'after' : 'compacting…';
     $('#cmp-read').innerHTML = HS.map(h => { const { before, after } = L[h]; const bt = before.reduce((s,b) => s+b.tok, 0), at = after.reduce((s,b) => s+b.tok, 0);
@@ -467,7 +479,7 @@ fig('f-sumin', (f) => {
       lbl(g, row.name, 8, narrow ? y - 7 : y + bh/2, { color: HCOL(row.k), font: sans(13, 700) });
       let x = x0; [['user', C.user], ['asst', C.asst], ['think', alpha(C.asst, .45)], ['call', C.call], ['res', C.res]].forEach(([k, col]) => { const ww = row.p[k]/max*bw; if (ww <= 0) return; g.fillStyle = col; g.fillRect(x, y, ww - 0.6, bh); x += ww; });
       if (row.remote){ g.strokeStyle = alpha(C.paper, .55); g.lineWidth = 1; g.save(); g.beginPath(); g.rect(x0, y, x - x0, bh); g.clip(); for (let xx = x0 - bh; xx < x; xx += 6){ g.beginPath(); g.moveTo(xx, y+bh); g.lineTo(xx+bh, y); g.stroke(); } g.restore();
-        lbl(g, 'server-side', x0 + 6, y + bh/2, { color: onColor(C.res), font: font(10, 600) }); }
+        lbl(g, 'server-side', x0 + 6, y + bh/2, { color: C.ink, font: font(10, 600) }); }
       lbl(g, fmtT(tot(row.p)), x + 6, y + bh/2, { color: C.ink, font: font(11.5, 600) });
     });
   };
@@ -656,7 +668,7 @@ fig('f-idle', (f) => {
   }
   f.draw = function(){
     const { g, w } = cv; cv.clear(); const M = model();
-    const narrow = w < 560; const x0 = narrow ? 8 : 112, x1 = w - 10, bw = x1 - x0; const sx = t => x0 + t/120*bw;
+    const narrow = w < 560; const x0 = narrow ? 8 : 112, x1 = w - 16, bw = x1 - x0; const sx = t => x0 + t/120*bw;
     // axis
     const ay = 3*58 + 14; g.strokeStyle = C.ink3; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, ay); g.lineTo(x1, ay); g.stroke();
     [0, 15, 30, 45, 60, 75, 90, 105, 120].forEach(t => { if (narrow && t % 30) return; const x = sx(t); g.beginPath(); g.moveTo(x, ay); g.lineTo(x, ay+4); g.stroke(); lbl(g, t + 'm', x, ay + 12, { align: 'center', color: C.ink3, font: font(10) }); });
@@ -669,11 +681,11 @@ fig('f-idle', (f) => {
     // cc
     y = lane(1, 'cc'); g.fillStyle = alpha(C.hit, .3); g.fillRect(sx(0), y, sx(Math.min(120, TTL)) - sx(0), bh);
     const cx65 = sx(65); g.strokeStyle = C.cc; g.setLineDash([3,3]); g.beginPath(); g.moveTo(cx65, y - 4); g.lineTo(cx65, y + bh + 4); g.stroke(); g.setLineDash([]);
-    lbl(g, 'clears old results after 65m', cx65 + 4, y + bh/2, { color: C.cc, font: font(10, 600) });
-    lbl(g, M.ccClear ? 'next request: ' + fmtT(M.cleared) + ' cleared before the rewrite' : (T <= TTL ? 'next request reads the cache' : 'cache expired; nothing cleared yet'), x0 + 4, y + bh + 10, { color: C.ink2, font: font(10) });
+    lbl(g, narrow ? 'clears at 65m' : 'clears old results after 65m', cx65 + 4, y + bh/2, { color: C.cc, font: font(10, 600) });
+    lbl(g, M.ccClear ? fmtT(M.cleared) + ' cleared before the next write' : (T <= TTL ? 'next request reads the cache' : 'cache expired; nothing cleared yet'), x0 + 4, y + bh + 10, { color: C.ink2, font: font(10) });
     // codex
     y = lane(2, 'cx'); g.fillStyle = C.free; g.fillRect(sx(0), y, bw, bh);
-    lbl(g, 'no idle behavior; caching is automatic, no write fee', x0 + 6, y + bh/2, { color: C.ink2, font: font(10) });
+    lbl(g, narrow ? 'automatic caching, no write fee' : 'no idle behavior; caching is automatic, no write fee', x0 + 6, y + bh/2, { color: C.ink2, font: font(10) });
     // return marker
     const rx = sx(T); g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(rx, 4); g.lineTo(rx, ay); g.stroke();
     lbl(g, 'you return', rx + (T > 100 ? -4 : 4), ay - 8, { color: C.ink, font: font(10, 600), align: T > 100 ? 'right' : 'left' });
@@ -809,7 +821,7 @@ fig('f-disk', (f) => {
       const scanP = clamp(t/0.5, 0, 1), buildP = clamp((t - 0.5)/0.5, 0, 1);
       const scanRow = n - 1 - Math.round(scanP * (n - 1 - scanEnd));
       F.rows.forEach((r, k) => {
-        const text = Array.isArray(r) ? r[0] : r; const off = Array.isArray(r) && r[2] === 'off';
+        const text = h === 'cc' && k === F.comp && colW < 290 ? 'compact_boundary (parentUuid: null)' : Array.isArray(r) ? r[0] : r; const off = Array.isArray(r) && r[2] === 'off';
         const y = y0 + 20 + k*rowH; let bg = null, col = C.ink2;
         if (t > 0){
           if (k >= scanRow && scanP > 0) bg = alpha(C.ink3, .14);

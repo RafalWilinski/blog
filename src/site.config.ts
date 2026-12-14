@@ -46,18 +46,33 @@ export const menuLinks: { path: string; title: string }[] = [
 ];
 
 // https://expressive-code.com/reference/configuration/
+const codeFont = '"IBM Plex Mono", ui-monospace, monospace';
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
+	defaultProps: { wrap: true },
 	styleOverrides: {
-		borderRadius: "4px",
-		codeFontFamily:
-			'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;',
-		codeFontSize: "0.875rem",
-		codeLineHeight: "1.7142857rem",
-		codePaddingInline: "1rem",
+		borderColor: ({ theme }) => (theme.type === "dark" ? "#3c3c3c" : "#d8d8d8"),
+		borderRadius: "0px",
+		borderWidth: "1px",
+		codeBackground: ({ theme }) => (theme.type === "dark" ? "#1b1b1b" : "#f7f7f7"),
+		codeFontFamily: codeFont,
+		codeFontSize: "clamp(0.8125rem, 1.4vw, 0.875rem)",
+		codeLineHeight: "1.6",
+		codePaddingInline: "clamp(0.75rem, 2vw, 1.125rem)",
 		frames: {
+			editorActiveTabBackground: "transparent",
+			editorActiveTabBorderColor: "transparent",
+			editorActiveTabForeground: ({ theme }) => (theme.type === "dark" ? "#c0c0c0" : "#505050"),
+			editorActiveTabIndicatorHeight: "0px",
+			editorTabBarBackground: "transparent",
+			editorTabBarBorderBottomColor: ({ resolveSetting }) => resolveSetting("borderColor"),
+			editorTabBarBorderColor: ({ resolveSetting }) => resolveSetting("borderColor"),
 			frameBoxShadowCssValue: "none",
 		},
-		uiLineHeight: "inherit",
+		uiFontFamily: codeFont,
+		uiFontSize: "0.78rem",
+		uiLineHeight: "1.5",
+		uiPaddingBlock: "0.6rem",
+		uiPaddingInline: "clamp(0.75rem, 2vw, 1.125rem)",
 	},
 	themeCssSelector(theme, { styleVariants }) {
 		// If one dark and one light theme are available
@@ -71,6 +86,6 @@ export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
 		return `[data-theme="${theme.name}"]`;
 	},
 	// One dark, one light theme => https://expressive-code.com/guides/themes/#available-themes
-	themes: ["dracula", "github-light"],
+	themes: ["github-dark", "github-light"],
 	useThemedScrollbars: false,
 };

@@ -355,24 +355,21 @@ Modeled: every session, block size and dollar figure in the charts. The idle fig
 
 Every exact number on this page can be reproduced in a few minutes. Minified names in the Claude Code binary change between builds, so those commands search for values, not variable names.
 
-```bash
-# Codex
+```bash frame="code" title="Codex"
 git clone --depth 1 https://github.com/openai/codex && cd codex/codex-rs
 grep -n "fn auto_compact_token_limit" -A11 protocol/src/openai_models.rs
 grep -n "COMPACT_USER_MESSAGE_MAX_TOKENS" core/src/compact.rs
 cat prompts/templates/compact/prompt.md
 ```
 
-```bash
-# pi
+```bash frame="code" title="pi"
 git clone --depth 1 https://github.com/badlogic/pi-mono && cd pi-mono
 grep -n "reserveTokens\|keepRecentTokens" packages/coding-agent/src/core/compaction/compaction.ts
 grep -n "CACHE_WARMING" packages/ai/src/cache-warming.ts
 grep -n "DEFAULT_MAX" packages/coding-agent/src/core/tools/truncate.ts
 ```
 
-```bash
-# Claude Code (reads the installed binary; does not run it)
+```bash frame="code" title="Claude Code (reads the installed binary; does not run it)"
 B="$(readlink -f "$(command -v claude)")"
 strings "$B" | grep -o 'minIdleSeconds:[0-9]*'
 strings "$B" | grep -o 'Autocompact is thrashing[^.]*'

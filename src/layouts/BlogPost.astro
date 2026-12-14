@@ -129,6 +129,37 @@ const { headings } = await post.render();
 	.prose :global(:not(pre) > code::after) {
 		content: none;
 	}
+	.prose :global(.expressive-code) {
+		margin-block: 1.75em;
+		min-width: 0;
+	}
+	.prose :global(.expressive-code pre.wrap .ec-line .code) {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.prose :global(.expressive-code .frame.has-title .header) {
+		padding-right: 2.75rem;
+	}
+	.prose :global(.expressive-code .frame.has-title .copy) {
+		top: 0.2rem;
+	}
+	.prose :global(.expressive-code .frame.has-title .copy button) {
+		background: transparent;
+		width: 2rem;
+		height: 2rem;
+		opacity: 0.8;
+	}
+	.prose :global(.expressive-code .frame.has-title .copy button:not(:hover, :focus-visible) div),
+	.prose :global(.expressive-code .frame.has-title .copy button::before) {
+		opacity: 0;
+	}
+	.prose :global(.expressive-code .frame.has-title .ec-line:first-child .code) {
+		padding-inline-end: var(--ec-codePadInl);
+	}
+	.prose :global(.expressive-code .frame .title) {
+		overflow-wrap: anywhere;
+		white-space: normal;
+	}
 	.prose :global(pre) {
 		letter-spacing: normal;
 	}
