@@ -5,14 +5,15 @@ interface Props {
 const { diagram } = Astro.props;
 
 // Each ring is a cross section of the same loop, projected onto the page.
-function ring(index: number) {
-	const angle = (index / 94) * 2 * Math.PI;
+const ringCount = 94;
+function ring(angle: number) {
 	const x = 1.37 * Math.cos(angle);
 	const y = 0.54 * Math.sin(angle);
 	const cx = 150 + 53 * x;
 	const cy = 87 + 53 * y + 23.52 * Math.sin(2 * angle);
 	return `matrix(${x.toFixed(3)} ${y.toFixed(3)} 0 1.12 ${cx.toFixed(2)} ${cy.toFixed(2)})`;
 }
+
 // Fan the hatching out along the sloped face of each tier.
 function hatch(tier: number) {
 	const top = tier * 33;
@@ -32,10 +33,18 @@ function hatch(tier: number) {
 	></path>
 	{
 		diagram === "loop" ? (
-			<g stroke-width=".94">
-				{Array.from({ length: 94 }, (_, i) => (
-					<circle r="22" transform={ring(i)} vector-effect="non-scaling-stroke" />
-				))}
+			<g class="loop" stroke-width=".94">
+				{Array.from({ length: ringCount }, (_, i) => {
+					const angle = (i / ringCount) * 2 * Math.PI;
+					return (
+						<circle
+							r="22"
+							style={`--angle:${angle.toFixed(5)}rad`}
+							transform={ring(angle)}
+							vector-effect="non-scaling-stroke"
+						/>
+					);
+				})}
 			</g>
 		) : (
 			<g stroke-linejoin="round">
@@ -53,6 +62,7 @@ function hatch(tier: number) {
 						</pattern>
 					</defs>
 					<path
+						class="guides"
 						d="M-99 134h-16M99 134h16M0 -8v180M-99 134 0 0 99 134"
 						stroke-dasharray="3 4"
 						stroke-width=".7"
@@ -62,7 +72,12 @@ function hatch(tier: number) {
 						const bottom = top + 33;
 						const front = 30 + bottom * 0.36;
 						return (
-							<g fill="var(--paper)" transform={`translate(0 ${52 * tier})`}>
+							<g
+								class="tier"
+								fill="var(--paper)"
+								style={`--tier:${tier};--slide:${[-24, 30, -8][tier]}px`}
+								transform={`translate(0 ${52 * tier})`}
+							>
 								<path
 									d={`M${-bottom} 30L0 ${front} ${bottom} 30 ${top} 0 0 ${-top * 0.36} ${-top} 0Z`}
 								/>
@@ -91,13 +106,73 @@ function hatch(tier: number) {
 			stroke-width: 0.45;
 		}
 	}
-	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-		.talk-art > g {
-			transform-origin: center;
-			transition: scale 0.28s;
+	@property --loop-phase {
+		syntax: "<angle>";
+		inherits: true;
+		initial-value: 0deg;
+	}
+	@property --loop-wave {
+		syntax: "<number>";
+		inherits: true;
+		initial-value: 0;
+	}
+	@property --tier-assembly {
+		syntax: "<number>";
+		inherits: false;
+		initial-value: 0;
+	}
+	@keyframes travel {
+		from {
+			--loop-phase: 0deg;
 		}
-		:global(a:hover) .talk-art > g {
-			scale: 1.05;
+		to {
+			--loop-phase: 1turn;
+		}
+	}
+	@keyframes trace {
+		to {
+			stroke-dashoffset: -28;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.loop {
+			--loop-wave: 0;
+			--loop-phase: 0deg;
+			animation: travel 3.6s linear infinite paused;
+			transition: --loop-wave 0.4s ease;
+		}
+		/* Subtract each ring’s original height so the wave can fade out at any phase. */
+		.loop circle {
+			--bend: calc(2 * var(--angle));
+			translate: 0
+				calc(
+					var(--loop-wave) *
+						(19px * sin(var(--bend) - var(--loop-phase)) - 23.52px * sin(var(--bend)))
+				);
+			r: calc(22px + 4px * var(--loop-wave) * cos(var(--angle) - var(--loop-phase)));
+		}
+		.guides {
+			animation: trace 1.6s linear infinite paused;
+			transition: opacity 0.4s;
+		}
+		.tier {
+			/* The tiers are 30 units high and spaced 52 units apart at rest. */
+			translate: calc(var(--slide) * sin(var(--tier-assembly) * 180deg))
+				calc((24px - var(--tier) * 22px) * var(--tier-assembly));
+			--tier-assembly: 0;
+			transition: --tier-assembly 0.72s cubic-bezier(0.36, 0, 0.2, 1) calc(var(--tier) * 70ms);
+		}
+		:global(a:is(:hover, :focus-visible)) .loop {
+			--loop-wave: 1;
+			animation-play-state: running;
+		}
+		:global(a:is(:hover, :focus-visible)) .tier {
+			--tier-assembly: 1;
+			transition-delay: calc((2 - var(--tier)) * 70ms);
+		}
+		:global(a:is(:hover, :focus-visible)) .guides {
+			opacity: 0.5;
+			animation-play-state: running;
 		}
 	}
 </style>
