@@ -6,7 +6,7 @@ import PageLayout from "@/layouts/Stage.astro";
 import { siteConfig } from "@/site-config";
 import { Icon } from "astro-icon/components";
 
-const posts = sortMDByDate(await getAllPosts()).slice(0, 3);
+const posts = sortMDByDate(await getAllPosts());
 const talks = [
 	{
 		chapters: [
@@ -100,7 +100,7 @@ const timestamp = (seconds: number) =>
 	</section>
 	<section aria-labelledby="writing">
 		<div class="section-label">
-			<h2 id="writing">Writing</h2><a href="/posts/">All posts <Icon name="mdi:arrow-right" /></a>
+			<h2 id="writing">Writing</h2><a href="/posts/">By year <Icon name="mdi:arrow-right" /></a>
 		</div>
 		<ul>{posts.map((post) => <PostPreview post={post} />)}</ul>
 	</section>
