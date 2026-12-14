@@ -1,0 +1,122 @@
+---
+import PageLayout from "@/layouts/Base.astro";
+
+const projects: { desc: string; href: string; stars?: string; title: string }[] = [
+	{
+		desc: "Gen AI CLI to talk to your AWS, literally.",
+		href: "https://chatwithcloud.ai",
+		title: "ChatWithCloud",
+	},
+	{
+		desc: "Professional GUI Client for DynamoDB. Over 2,500 paying customers.",
+		href: "https://dynobase.dev",
+		title: "Dynobase",
+	},
+	{
+		desc: "Fast & Smart Command Bar for AWS Console",
+		href: "https://cloudtempo.dev",
+		title: "CloudTempo",
+	},
+	{
+		desc: "Realtime Monitoring solution for Node.js/Express.js apps",
+		href: "https://github.com/RafalWilinski/express-status-monitor",
+		stars: "3.6k",
+		title: "express-status-monitor",
+	},
+	{
+		desc: "Your LLM assistant available in Telegram",
+		href: "https://github.com/RafalWilinski/telegram-chatgpt-concierge-bot",
+		stars: "1.1k",
+		title: "telegram-chatgpt-concierge-bot",
+	},
+	{
+		desc: "Contributed some, brought Kotlin and Java support",
+		href: "https://github.com/serverless/serverless/pulls?page=1&q=is%3Apr+author%3ARafalWilinski+is%3Aclosed",
+		stars: "46k",
+		title: "serverless-framework",
+	},
+];
+
+const history: { dates: string; desc: string; href?: string; title: string }[] = [
+	{
+		dates: "Sep 2025 - Currently",
+		desc: "Founding engineer building at Runlayer.",
+		href: "https://www.runlayer.com/",
+		title: "Founding Engineer @ Runlayer",
+	},
+	{
+		dates: "2024 - Sep 2025",
+		desc: "Tech Lead for Zapier Agents.",
+		href: "https://zapier.com/agents",
+		title: "Tech Lead @ Zapier",
+	},
+	{
+		dates: "2022 - 2024",
+		desc: "Kickstarted AI team, leading multiple gen AI projects",
+		href: "https://vendr.com",
+		title: "AI Tech Lead @ Vendr",
+	},
+	{
+		dates: "2019 - Present",
+		desc: "Kickstarted and scaled a SaaS from $0 to $150k ARR",
+		href: "https://dynobase.dev",
+		title: "Founder @ Dynobase",
+	},
+	{
+		dates: "2020 - 2022",
+		desc: "Building fault-tolerant and multi-region systems on AWS",
+		href: "https://stedi.com",
+		title: "Serverless Engineer @ Stedi",
+	},
+	{
+		dates: "2017 - 2020",
+		desc: "Leading & developing solutions on top of AWS",
+		href: "https://x-team.com",
+		title: "Cloud Engineer @ X-Team",
+	},
+	{
+		dates: "2014 - 2017",
+		desc: "Platform Engineering, AWS, Node.js, Cloud etc.",
+		title: "Other companies",
+	},
+];
+---
+
+<PageLayout meta={{ title: "Work and projects" }}>
+	<h1 class="title mb-6">Work history</h1>
+	<dl class="space-y-5">
+		{
+			history.map(({ dates, desc, href, title }) => (
+				<div>
+					<dt>
+						<span class="block text-xs text-gray-500 dark:text-gray-400">{dates}</span>
+						{href ? (
+							<a class="cactus-link" href={href}>
+								{title}
+							</a>
+						) : (
+							title
+						)}
+					</dt>
+					<dd>{desc}</dd>
+				</div>
+			))
+		}
+	</dl>
+	<h2 class="title mb-6 mt-16">Projects</h2>
+	<dl class="space-y-5 break-words">
+		{
+			projects.map(({ desc, href, stars, title }) => (
+				<div>
+					<dt>
+						<a class="cactus-link" href={href}>
+							{title}
+						</a>
+						{stars && <span class="ml-1 text-xs text-gray-500 dark:text-gray-400">{stars}★</span>}
+					</dt>
+					<dd>{desc}</dd>
+				</div>
+			))
+		}
+	</dl>
+</PageLayout>

@@ -1,172 +1,442 @@
 ---
-import SocialList from "@/components/SocialList.astro";
-import PostPreview from "@/components/blog/PostPreview.astro";
-import { getAllPosts, sortMDByDate } from "@/data/post";
+import FormattedDate from "@/components/FormattedDate.astro";
+import TalkArt from "@/components/TalkArt.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import { getAllPosts, getPostSortDate, sortMDByDate } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
+import { siteConfig } from "@/site-config";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
+import { Icon } from "astro-icon/components";
 
-const MAX_POSTS = 10;
-const allPosts = await getAllPosts();
-const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS);
-
-const cactusTech: { desc: string; href: string; stars?: string; title: string }[] = [
+const posts = sortMDByDate(await getAllPosts()).slice(0, 3);
+const talks = [
 	{
-		desc: "Gen AI CLI to talk to your AWS, literally.",
-		href: "https://chatwithcloud.ai",
-		title: "ChatWithCloud",
+		chapters: [
+			[12, "Saving a solution"],
+			[447, "Distributing skills with MCP"],
+			[756, "Chromium on Lambda"],
+		],
+		company: "Runlayer",
+		diagram: "loop",
+		duration: "18:31",
+		title: "How Self-Improving Agents Write Their Own Skills",
+		url: "https://www.youtube.com/watch?v=u-o0sW9nwmk",
+		year: 2026,
 	},
 	{
-		desc: "Professional GUI Client for DynamoDB. Over 2,500 paying customers.",
-		href: "https://dynobase.dev",
-		title: "Dynobase",
+		chapters: [
+			[145, "Recording a run"],
+			[385, "Reading traces"],
+			[723, "Replaying a trajectory"],
+		],
+		company: "Zapier",
+		diagram: "pyramid",
+		duration: "16:15",
+		title: "Turning Fails into Features — Zapier’s Hard-Won Eval Lessons",
+		url: "https://www.youtube.com/watch?v=blrovBxxN9o",
+		year: 2025,
 	},
-	{
-		desc: "Fast & Smart Command Bar for AWS Console",
-		href: "https://cloudtempo.dev",
-		title: "CloudTempo",
-	},
-	{
-		desc: "Realtime Monitoring solution for Node.js/Express.js apps",
-		href: "https://github.com/RafalWilinski/express-status-monitor",
-		stars: "3.6k",
-		title: "express-status-monitor",
-	},
-	{
-		desc: "Your LLM assistant available in Telegram",
-		href: "https://github.com/RafalWilinski/telegram-chatgpt-concierge-bot",
-		stars: "1.1k",
-		title: "telegram-chatgpt-concierge-bot",
-	},
-	{
-		desc: "Contributed some, brought Kotlin and Java support",
-		href: "https://github.com/serverless/serverless/pulls?page=1&q=is%3Apr+author%3ARafalWilinski+is%3Aclosed",
-		stars: "46k",
-		title: "serverless-framework",
-	},
-];
-
-const history: { dates: string; desc: string; href?: string; title: string }[] = [
-	{
-		dates: "Sep 2025 - Currently",
-		desc: "Founding engineer building at Runlayer.",
-		href: "https://www.runlayer.com/",
-		title: "Founding Engineer @ Runlayer",
-	},
-	{
-		dates: "2024 - Sep 2025",
-		desc: "Tech Lead for Zapier Agents.",
-		href: "https://zapier.com/agents",
-		title: "Tech Lead @ Zapier",
-	},
-	{
-		dates: "2022 - 2024",
-		desc: "Kickstarted AI team, leading multiple gen AI projects",
-		href: "https://vendr.com",
-		title: "AI Tech Lead @ Vendr",
-	},
-	{
-		dates: "2019 - Present",
-		desc: "Kickstarted and scaled a SaaS from $0 to $150k ARR",
-		href: "https://dynobase.dev",
-		title: "Founder @ Dynobase",
-	},
-	{
-		dates: "2020 - 2022",
-		desc: "Building fault-tolerant and multi-region systems on AWS",
-		href: "https://stedi.com",
-		title: "Serverless Engineer @ Stedi",
-	},
-	{
-		dates: "2017 - 2020",
-		desc: "Leading & developing solutions on top of AWS",
-		href: "https://x-team.com",
-		title: "Cloud Engineer @ X-Team",
-	},
-	{
-		dates: "2014 - 2017",
-		desc: "Platform Engineering, AWS, Node.js, Cloud etc.",
-		href: "/",
-		title: "Other companies",
-	},
-];
+] as const;
+const timestamp = (seconds: number) =>
+	`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 ---
 
-<PageLayout meta={{ title: "Home" }}>
-	<section>
-		<p class="mb-4">
-			Independent AI Consultant - LLMs, RAGs, AI Agents
-			<br />
-			<br />
-			Currently: Founding Engineer @ <a class="cactus-link" href="https://www.runlayer.com/"
-				>Runlayer</a
-			>.
-			Previously: Tech Lead for <a class="cactus-link" href="https://zapier.com/agents"
-				>Zapier Agents</a
-			>, and ex-AI Tech Lead at <a class="cactus-link" href="https://vendr.com/">Vendr</a>
-			<br />
-			Creator of
-			<a class="cactus-link" href="https://dynobase.dev/">Dynobase</a>.
-		</p>
-		<a class="cactus-link mt-2" href="/consulting/">Work with me</a>
-		<SocialList />
+<PageLayout
+	bodyClass="stage"
+	meta={{
+		description:
+			"Founding engineer at Runlayer and creator of Dynobase. My AI Engineer talks and writing about building and evaluating AI agents.",
+		title: siteConfig.author,
+	}}
+>
+	<header slot="header">
+		<a aria-current="page" aria-label="Home" href="/">
+			<svg
+				aria-hidden="true"
+				class="logo"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3.1"
+				viewBox="0 0 35 24"
+			>
+				<path d="M2 21V4h8.5a5 5 0 0 1 0 10H7l6 7 6.5-16L26 21 33 3"></path>
+			</svg>
+		</a>
+		<nav aria-label="Main menu">
+			<a href="/posts/">Writing</a>
+			<a href="/consulting/">Consulting<Icon name="mdi:arrow-top-right" /></a>
+		</nav>
+		<ThemeToggle>
+			<svg
+				aria-hidden="true"
+				class="contrast"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.7"
+				viewBox="0 0 24 24"
+			>
+				<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"
+				></path>
+			</svg>
+		</ThemeToggle>
+	</header>
+	<section class="profile">
+		<img alt="" height="400" src="/rafal-wilinski.jpg" width="400" />
+		<div>
+			<h1>{siteConfig.author}</h1>
+			<p>
+				Founding engineer at <a href="https://www.runlayer.com/">Runlayer</a>. Previously tech lead
+				for <a href="https://zapier.com/agents">Zapier&nbsp;Agents</a>. Creator&nbsp;of <a
+					href="https://dynobase.dev/">Dynobase</a
+				>.
+			</p>
+		</div>
 	</section>
-	<section aria-label="Blog post list" class="mt-16">
-		<h2 class="title mb-4 text-xl">Posts</h2>
-		<ul class="space-y-4">
+	<section aria-labelledby="talks">
+		<div class="heading"><h2 id="talks">Talks</h2><span>AI Engineer World’s Fair</span></div>
+		<div class="talks">
 			{
-				allPostsByDate.map((p) => (
-					<li class="grid gap-2 sm:grid-cols-[auto_1fr] sm:[&_q]:col-start-2">
-						<PostPreview post={p} />
+				talks.map((talk) => (
+					<article>
+						<a href={talk.url} rel="noopener noreferrer" target="_blank">
+							<TalkArt diagram={talk.diagram} />
+							<div class="meta">
+								<span class="play">
+									<Icon name="mdi:play" />
+								</span>
+								{talk.year} / {talk.company}
+								<span class="duration">{talk.duration}</span>
+							</div>
+							<h3>
+								{talk.title}
+								<Icon name="mdi:arrow-top-right" />
+								<span class="sr-only"> on YouTube</span>
+							</h3>
+						</a>
+						<details>
+							<summary>
+								Chapters<span class="sr-only"> for {talk.title}</span>
+							</summary>
+							{talk.chapters.map(([seconds, label]) => (
+								<a href={`${talk.url}&t=${seconds}s`} rel="noopener noreferrer" target="_blank">
+									<span>{timestamp(seconds)}</span>
+									<span>
+										{label}
+										<Icon name="mdi:arrow-top-right" />
+									</span>
+								</a>
+							))}
+						</details>
+					</article>
+				))
+			}
+		</div>
+	</section>
+	<section aria-labelledby="writing">
+		<div class="heading">
+			<h2 id="writing">Writing</h2><a href="/posts/">All posts <Icon name="mdi:arrow-right" /></a>
+		</div>
+		<ul>
+			{
+				posts.map((post) => (
+					<li>
+						<a href={`/posts/${post.slug}/`}>
+							<FormattedDate date={getPostSortDate(post)} dateTimeOptions={{ day: "2-digit" }} />
+							<span>
+								{post.data.draft && "(Draft) "}
+								{post.data.title}
+							</span>
+							<Icon name="mdi:arrow-right" />
+						</a>
 					</li>
 				))
 			}
 		</ul>
 	</section>
-	<section class="mt-16">
-		<h2 class="title mb-4 text-xl">Work History</h2>
-		<dl class="space-y-4">
-			{
-				history.map(({ dates, desc, href, title }) => (
-					<div>
-						<p class="text-xs text-gray-500">{dates} </p>
-						<div class="flex flex-col gap-1 sm:flex-row">
-							<dt>
-								<span class="flex">
-									{href ? (
-										<a class="cactus-link" href={href} rel="noopener noreferrer" target="_blank">
-											{title}
-										</a>
-									) : (
-										<span>{title}</span>
-									)}
-									-{"   "}
-								</span>
-							</dt>
-							<dd>{desc}</dd>
-						</div>
-					</div>
-				))
-			}
-		</dl>
-	</section>
-
-	<section class="mt-16">
-		<h2 class="title mb-4 text-xl">Projects</h2>
-		<dl class="space-y-4">
-			{
-				cactusTech.map(({ desc, href, stars, title }) => (
-					<div class="flex flex-col gap-2 sm:flex-row">
-						<dt>
-							<span class="flex">
-								<a class="cactus-link" href={href} rel="noopener noreferrer" target="_blank">
-									{title}
-								</a>
-								{stars && <span class="ml-1 text-xs text-gray-500">{stars}★</span>}:
-							</span>
-						</dt>
-						<dd>{desc}</dd>
-					</div>
-				))
-			}
-		</dl>
-	</section>
+	<footer slot="footer">
+		<a href="https://github.com/RafalWilinski" rel="me authn"
+			>GitHub<Icon name="mdi:arrow-top-right" /></a
+		>
+		<a href="https://x.com/RafalWilinski" rel="me">X<Icon name="mdi:arrow-top-right" /></a>
+		<a href="https://www.linkedin.com/in/rafwilinski/" rel="me"
+			>LinkedIn<Icon name="mdi:arrow-top-right" /></a
+		>
+		<a href="/work/">Work</a>
+		<a href="/rss.xml">RSS<Icon name="mdi:arrow-top-right" /></a>
+	</footer>
 </PageLayout>
+
+<style>
+	:global(body.stage) {
+		--paper: #fff;
+		--ink: #131313;
+		--dim: #626262;
+		--rule: #d8d8d8;
+		background: var(--paper);
+		color: var(--ink);
+		font:
+			clamp(0.875rem, 1.94vw, 1rem) / 1.62 "IBM Plex Mono",
+			monospace;
+		width: 86%;
+		max-width: 805px;
+		padding: clamp(26px, 5.4vw, 63px) 0 2.8em;
+	}
+	:global([data-theme="dark"] body.stage) {
+		--paper: #121212;
+		--ink: #fafafa;
+		--dim: #adadad;
+		--rule: #3c3c3c;
+	}
+	a,
+	summary {
+		text-underline-offset: 0.25em;
+	}
+	a:hover,
+	summary:hover {
+		text-decoration: underline;
+	}
+	:is(header, nav, footer, .profile, .heading, .meta) {
+		display: flex;
+		align-items: center;
+	}
+	header {
+		font-size: 0.92em;
+		gap: 1.6em;
+	}
+	nav {
+		margin-left: auto;
+		gap: 1.6em;
+	}
+	.logo {
+		width: 2.5em;
+	}
+	header :global(theme-toggle button) {
+		transition-property: box-shadow;
+	}
+	header :global(theme-toggle) {
+		margin: 0 -0.6em 0 0;
+	}
+	.contrast {
+		width: 1.55em;
+	}
+	:global([data-theme="dark"]) .contrast {
+		transform: rotate(180deg);
+	}
+	:global([data-icon]) {
+		display: inline-block;
+		vertical-align: -0.15em;
+		margin-left: 0.23em;
+	}
+	.profile {
+		gap: 1.75em;
+		margin: 3.6em 0;
+	}
+	.profile img {
+		width: 16%;
+		max-width: 116px;
+		flex: none;
+		filter: grayscale(1) contrast(1.13);
+	}
+	h1 {
+		font-size: clamp(1.5rem, 4.2vw, 2.25rem);
+		letter-spacing: -0.06em;
+		line-height: 1.16;
+		font-weight: 600;
+		margin-bottom: 0.53em;
+	}
+	.profile p {
+		line-height: 1.72;
+		text-wrap: pretty;
+		max-width: 51ch;
+	}
+	.profile a {
+		border-bottom: 1px dotted currentColor;
+	}
+	.profile a:hover {
+		color: var(--paper);
+		background: var(--ink);
+		text-decoration: none;
+	}
+	.heading {
+		justify-content: space-between;
+		border-bottom: 1px solid var(--ink);
+		padding-bottom: 0.65em;
+		margin-top: 3em;
+	}
+	h2 {
+		letter-spacing: -0.04em;
+		font-size: 1.23em;
+		font-weight: 600;
+	}
+	.heading > :last-child,
+	li :global(time) {
+		font-size: 0.87em;
+		color: var(--dim);
+	}
+	.talks {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.6em;
+		margin-top: 1.7em;
+	}
+	article > a {
+		display: grid;
+		gap: 0.8em;
+	}
+	article > a:hover,
+	li a:hover {
+		text-decoration: none;
+	}
+	article > a:hover h3,
+	li a:hover span {
+		text-decoration: underline;
+	}
+	.meta {
+		gap: 0.9em;
+		color: var(--dim);
+		font-size: 0.86em;
+		margin-top: 0.7em;
+	}
+	.duration {
+		margin-left: auto;
+	}
+	.play {
+		color: var(--paper);
+		background: var(--ink);
+		border-radius: 50%;
+		width: 2.15em;
+		aspect-ratio: 1;
+		display: grid;
+		place-items: center;
+	}
+	.play :global(svg) {
+		margin: 0;
+		width: 1.2em;
+		height: 1.2em;
+	}
+	h3 {
+		font-weight: 500;
+		line-height: 1.48;
+		letter-spacing: -0.024em;
+		text-wrap: balance;
+	}
+	details {
+		font-size: 0.87em;
+		margin-top: 0.45em;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.45em;
+		width: fit-content;
+		padding: 0.35em 0;
+		cursor: pointer;
+		list-style: none;
+		color: var(--dim);
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::before {
+		content: "+";
+		font-size: 1.26em;
+		line-height: 1;
+	}
+	details[open] summary::before {
+		content: "−";
+	}
+	details a {
+		display: grid;
+		grid-template-columns: 4em 1fr;
+		padding: 0.45em 0;
+	}
+	details a span:first-child {
+		color: var(--dim);
+	}
+	li a {
+		display: grid;
+		grid-template-columns: 6.35em 1fr auto;
+		align-items: center;
+		gap: 1em;
+		padding: 0.98em 0;
+		border-bottom: 1px dashed var(--rule);
+		font-size: 0.96em;
+	}
+	li :global(svg) {
+		color: var(--dim);
+	}
+	footer {
+		gap: 1.6em;
+		margin-top: 3.9em;
+		font-size: 0.86em;
+	}
+	footer a:last-child {
+		margin-left: auto;
+	}
+	@media (max-width: 580px) {
+		header,
+		nav,
+		footer {
+			gap: 1em;
+		}
+		.profile {
+			display: grid;
+			grid-template-columns: 4em 1fr;
+			gap: 1.3em 1em;
+			margin: 2.8em 0;
+		}
+		.profile img {
+			width: 100%;
+		}
+		.profile div {
+			display: contents;
+		}
+		h1 {
+			margin: 0;
+			font-size: min(6.7vw, 1.6rem);
+		}
+		.profile p {
+			grid-column: 1/-1;
+		}
+		.talks {
+			grid-template-columns: 1fr;
+			gap: 1.4em;
+		}
+		article > a {
+			grid-template-columns: 31% 1fr;
+			gap: 0.7em 1em;
+		}
+		article :global(.talk-art) {
+			grid-row: 1/3;
+		}
+		.meta {
+			gap: 0.5em;
+			font-size: 0.79em;
+			margin: 0;
+		}
+		summary {
+			margin-left: calc(31% + 1.15em);
+		}
+		article + article {
+			border-top: 1px dashed var(--rule);
+			padding-top: 1.7em;
+		}
+		li a {
+			grid-template-columns: 1fr auto;
+			gap: 0.3em;
+		}
+		li :global(time) {
+			grid-column: 1/3;
+		}
+	}
+	@media (max-width: 360px) {
+		.meta {
+			font-size: 0.72em;
+		}
+		footer {
+			gap: 0.8em;
+		}
+	}
+</style>

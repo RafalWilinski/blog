@@ -1,0 +1,103 @@
+---
+interface Props {
+	diagram: "loop" | "pyramid";
+}
+const { diagram } = Astro.props;
+
+// Each ring is a cross section of the same loop, projected onto the page.
+function ring(index: number) {
+	const angle = (index / 94) * 2 * Math.PI;
+	const x = 1.37 * Math.cos(angle);
+	const y = 0.54 * Math.sin(angle);
+	const cx = 150 + 53 * x;
+	const cy = 87 + 53 * y + 23.52 * Math.sin(2 * angle);
+	return `matrix(${x.toFixed(3)} ${y.toFixed(3)} 0 1.12 ${cx.toFixed(2)} ${cy.toFixed(2)})`;
+}
+// Fan the hatching out along the sloped face of each tier.
+function hatch(tier: number) {
+	const top = tier * 33;
+	const bottom = top + 33;
+	const count = Math.floor(bottom / 2);
+	return Array.from({ length: count }, (_, i) => {
+		const fraction = i / count;
+		const start = top * fraction;
+		const end = bottom * fraction;
+		return `M${start.toFixed(2)} ${((top - start) * 0.36).toFixed(2)}L${end.toFixed(2)} ${(30 + (bottom - end) * 0.36).toFixed(2)}`;
+	}).join("");
+}
+---
+
+<svg aria-hidden="true" class="talk-art" fill="none" stroke="currentColor" viewBox="0 0 300 174">
+	<path d="M3 9h12m-6-6v12M285 9h12m-6-6v12M3 165h12m-6-6v12M285 165h12m-6-6v12" stroke-width=".8"
+	></path>
+	{
+		diagram === "loop" ? (
+			<g stroke-width=".94">
+				{Array.from({ length: 94 }, (_, i) => (
+					<circle r="22" transform={ring(i)} vector-effect="non-scaling-stroke" />
+				))}
+			</g>
+		) : (
+			<g stroke-linejoin="round">
+				<g transform="translate(150 11) scale(1 .89)">
+					<defs>
+						<pattern
+							height="5"
+							id="diagonal-hatch"
+							patternTransform="skewY(19.8)"
+							patternUnits="userSpaceOnUse"
+							width="6"
+						>
+							<rect fill="var(--paper)" height="5" stroke="none" width="6" />
+							<path d="M0 2h6" stroke-width=".65" />
+						</pattern>
+					</defs>
+					<path
+						d="M-99 134h-16M99 134h16M0 -8v180M-99 134 0 0 99 134"
+						stroke-dasharray="3 4"
+						stroke-width=".7"
+					/>
+					{[2, 1, 0].map((tier) => {
+						const top = tier * 33;
+						const bottom = top + 33;
+						const front = 30 + bottom * 0.36;
+						return (
+							<g fill="var(--paper)" transform={`translate(0 ${52 * tier})`}>
+								<path
+									d={`M${-bottom} 30L0 ${front} ${bottom} 30 ${top} 0 0 ${-top * 0.36} ${-top} 0Z`}
+								/>
+								<path
+									d={`M${-top} 0L0 ${top * 0.36} 0 ${front} ${-bottom} 30Z`}
+									fill="url(#diagonal-hatch)"
+								/>
+								<path d={`M0 ${top * 0.36}L${top} 0`} />
+								<path d={hatch(tier)} fill="none" stroke-width="1.25" />
+							</g>
+						);
+					})}
+				</g>
+			</g>
+		)
+	}
+</svg>
+<style>
+	.talk-art {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	@media (max-width: 580px) {
+		.talk-art circle {
+			stroke-width: 0.45;
+		}
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.talk-art > g {
+			transform-origin: center;
+			transition: scale 0.28s;
+		}
+		:global(a:hover) .talk-art > g {
+			scale: 1.05;
+		}
+	}
+</style>
