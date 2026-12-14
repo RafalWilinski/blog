@@ -1,13 +1,9 @@
 ---
-import FormattedDate from "@/components/FormattedDate.astro";
 import TalkArt from "@/components/TalkArt.astro";
-import ThemeToggle from "@/components/ThemeToggle.astro";
-import { getAllPosts, getPostSortDate, sortMDByDate } from "@/data/post";
-import PageLayout from "@/layouts/Base.astro";
+import PostPreview from "@/components/blog/PostPreview.astro";
+import { getAllPosts, sortMDByDate } from "@/data/post";
+import PageLayout from "@/layouts/Stage.astro";
 import { siteConfig } from "@/site-config";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
 import { Icon } from "astro-icon/components";
 
 const posts = sortMDByDate(await getAllPosts()).slice(0, 3);
@@ -44,44 +40,12 @@ const timestamp = (seconds: number) =>
 ---
 
 <PageLayout
-	bodyClass="stage"
 	meta={{
 		description:
 			"Founding engineer at Runlayer and creator of Dynobase. My AI Engineer talks and writing about building and evaluating AI agents.",
 		title: siteConfig.author,
 	}}
 >
-	<header slot="header">
-		<a aria-current="page" aria-label="Home" href="/">
-			<svg
-				aria-hidden="true"
-				class="logo"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="3.1"
-				viewBox="0 0 35 24"
-			>
-				<path d="M2 21V4h8.5a5 5 0 0 1 0 10H7l6 7 6.5-16L26 21 33 3"></path>
-			</svg>
-		</a>
-		<nav aria-label="Main menu">
-			<a href="/posts/">Writing</a>
-			<a href="/consulting/">Consulting<Icon name="mdi:arrow-top-right" /></a>
-		</nav>
-		<ThemeToggle>
-			<svg
-				aria-hidden="true"
-				class="contrast"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.7"
-				viewBox="0 0 24 24"
-			>
-				<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"
-				></path>
-			</svg>
-		</ThemeToggle>
-	</header>
 	<section class="profile">
 		<img alt="" height="400" src="/rafal-wilinski.jpg" width="400" />
 		<div>
@@ -95,7 +59,7 @@ const timestamp = (seconds: number) =>
 		</div>
 	</section>
 	<section aria-labelledby="talks">
-		<div class="heading"><h2 id="talks">Talks</h2><span>AI Engineer World’s Fair</span></div>
+		<div class="section-label"><h2 id="talks">Talks</h2><span>AI Engineer World’s Fair</span></div>
 		<div class="talks">
 			{
 				talks.map((talk) => (
@@ -135,60 +99,14 @@ const timestamp = (seconds: number) =>
 		</div>
 	</section>
 	<section aria-labelledby="writing">
-		<div class="heading">
+		<div class="section-label">
 			<h2 id="writing">Writing</h2><a href="/posts/">All posts <Icon name="mdi:arrow-right" /></a>
 		</div>
-		<ul>
-			{
-				posts.map((post) => (
-					<li>
-						<a href={`/posts/${post.slug}/`}>
-							<FormattedDate date={getPostSortDate(post)} dateTimeOptions={{ day: "2-digit" }} />
-							<span>
-								{post.data.draft && "(Draft) "}
-								{post.data.title}
-							</span>
-							<Icon name="mdi:arrow-right" />
-						</a>
-					</li>
-				))
-			}
-		</ul>
+		<ul>{posts.map((post) => <PostPreview post={post} />)}</ul>
 	</section>
-	<footer slot="footer">
-		<a href="https://github.com/RafalWilinski" rel="me authn"
-			>GitHub<Icon name="mdi:arrow-top-right" /></a
-		>
-		<a href="https://x.com/RafalWilinski" rel="me">X<Icon name="mdi:arrow-top-right" /></a>
-		<a href="https://www.linkedin.com/in/rafwilinski/" rel="me"
-			>LinkedIn<Icon name="mdi:arrow-top-right" /></a
-		>
-		<a href="/work/">Work</a>
-		<a href="/rss.xml">RSS<Icon name="mdi:arrow-top-right" /></a>
-	</footer>
 </PageLayout>
 
 <style>
-	:global(body.stage) {
-		--paper: #fff;
-		--ink: #131313;
-		--dim: #626262;
-		--rule: #d8d8d8;
-		background: var(--paper);
-		color: var(--ink);
-		font:
-			clamp(0.875rem, 1.94vw, 1rem) / 1.62 "IBM Plex Mono",
-			monospace;
-		width: 86%;
-		max-width: 805px;
-		padding: clamp(26px, 5.4vw, 63px) 0 2.8em;
-	}
-	:global([data-theme="dark"] body.stage) {
-		--paper: #121212;
-		--ink: #fafafa;
-		--dim: #adadad;
-		--rule: #3c3c3c;
-	}
 	a,
 	summary {
 		text-underline-offset: 0.25em;
@@ -197,41 +115,14 @@ const timestamp = (seconds: number) =>
 	summary:hover {
 		text-decoration: underline;
 	}
-	:is(header, nav, footer, .profile, .heading, .meta) {
+	.profile,
+	.meta {
 		display: flex;
 		align-items: center;
 	}
-	header {
-		font-size: 0.92em;
-		gap: 1.6em;
-	}
-	nav {
-		margin-left: auto;
-		gap: 1.6em;
-	}
-	.logo {
-		width: 2.5em;
-	}
-	header :global(theme-toggle button) {
-		transition-property: box-shadow;
-	}
-	header :global(theme-toggle) {
-		margin: 0 -0.6em 0 0;
-	}
-	.contrast {
-		width: 1.55em;
-	}
-	:global([data-theme="dark"]) .contrast {
-		transform: rotate(180deg);
-	}
-	:global([data-icon]) {
-		display: inline-block;
-		vertical-align: -0.15em;
-		margin-left: 0.23em;
-	}
 	.profile {
 		gap: 1.75em;
-		margin: 3.6em 0;
+		margin-bottom: 3.6em;
 	}
 	.profile img {
 		width: 16%;
@@ -240,10 +131,6 @@ const timestamp = (seconds: number) =>
 		filter: grayscale(1) contrast(1.13);
 	}
 	h1 {
-		font-size: clamp(1.5rem, 4.2vw, 2.25rem);
-		letter-spacing: -0.06em;
-		line-height: 1.16;
-		font-weight: 600;
 		margin-bottom: 0.53em;
 	}
 	.profile p {
@@ -259,22 +146,6 @@ const timestamp = (seconds: number) =>
 		background: var(--ink);
 		text-decoration: none;
 	}
-	.heading {
-		justify-content: space-between;
-		border-bottom: 1px solid var(--ink);
-		padding-bottom: 0.65em;
-		margin-top: 3em;
-	}
-	h2 {
-		letter-spacing: -0.04em;
-		font-size: 1.23em;
-		font-weight: 600;
-	}
-	.heading > :last-child,
-	li :global(time) {
-		font-size: 0.87em;
-		color: var(--dim);
-	}
 	.talks {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -285,12 +156,10 @@ const timestamp = (seconds: number) =>
 		display: grid;
 		gap: 0.8em;
 	}
-	article > a:hover,
-	li a:hover {
+	article > a:hover {
 		text-decoration: none;
 	}
-	article > a:hover h3,
-	li a:hover span {
+	article > a:hover h3 {
 		text-decoration: underline;
 	}
 	.meta {
@@ -355,37 +224,12 @@ const timestamp = (seconds: number) =>
 	details a span:first-child {
 		color: var(--dim);
 	}
-	li a {
-		display: grid;
-		grid-template-columns: 6.35em 1fr auto;
-		align-items: center;
-		gap: 1em;
-		padding: 0.98em 0;
-		border-bottom: 1px dashed var(--rule);
-		font-size: 0.96em;
-	}
-	li :global(svg) {
-		color: var(--dim);
-	}
-	footer {
-		gap: 1.6em;
-		margin-top: 3.9em;
-		font-size: 0.86em;
-	}
-	footer a:last-child {
-		margin-left: auto;
-	}
 	@media (max-width: 580px) {
-		header,
-		nav,
-		footer {
-			gap: 1em;
-		}
 		.profile {
 			display: grid;
 			grid-template-columns: 4em 1fr;
 			gap: 1.3em 1em;
-			margin: 2.8em 0;
+			margin-bottom: 2.8em;
 		}
 		.profile img {
 			width: 100%;
@@ -423,20 +267,10 @@ const timestamp = (seconds: number) =>
 			border-top: 1px dashed var(--rule);
 			padding-top: 1.7em;
 		}
-		li a {
-			grid-template-columns: 1fr auto;
-			gap: 0.3em;
-		}
-		li :global(time) {
-			grid-column: 1/3;
-		}
 	}
 	@media (max-width: 360px) {
 		.meta {
 			font-size: 0.72em;
-		}
-		footer {
-			gap: 0.8em;
 		}
 	}
 </style>

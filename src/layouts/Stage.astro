@@ -1,0 +1,201 @@
+---
+import type { SiteMeta } from "@/types";
+
+import Search from "@/components/Search.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import BaseLayout from "@/layouts/Base.astro";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	meta: SiteMeta;
+}
+const home = Astro.url.pathname === "/";
+---
+
+<BaseLayout bodyClass="stage" meta={Astro.props.meta}>
+	<header id="main-header" slot="header">
+		<a aria-current={home ? "page" : undefined} aria-label="Home" href="/">
+			<svg
+				aria-hidden="true"
+				class="logo"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3.1"
+				viewBox="0 0 35 24"
+			>
+				<path d="M2 21V4h8.5a5 5 0 0 1 0 10H7l6 7 6.5-16L26 21 33 3"></path>
+			</svg>
+		</a>
+		<nav aria-label="Main menu">
+			<a aria-current={Astro.url.pathname === "/posts/" ? "page" : undefined} href="/posts/"
+				>Writing</a
+			>
+			<a href="/consulting/">Consulting<Icon name="mdi:arrow-top-right" /></a>
+		</nav>
+		{!home && <Search />}
+		<ThemeToggle>
+			<svg
+				aria-hidden="true"
+				class="contrast"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.7"
+				viewBox="0 0 24 24"
+			>
+				<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"
+				></path>
+			</svg>
+		</ThemeToggle>
+	</header>
+	<slot />
+	<footer slot="footer">
+		<a href="https://github.com/RafalWilinski" rel="me authn"
+			>GitHub<Icon name="mdi:arrow-top-right" /></a
+		>
+		<a href="https://x.com/RafalWilinski" rel="me">X<Icon name="mdi:arrow-top-right" /></a>
+		<a href="https://www.linkedin.com/in/rafwilinski/" rel="me"
+			>LinkedIn<Icon name="mdi:arrow-top-right" /></a
+		>
+		<a href="/work/">Work</a>
+		<a href="/rss.xml">RSS<Icon name="mdi:arrow-top-right" /></a>
+	</footer>
+</BaseLayout>
+
+<style>
+	:global(body.stage) {
+		--theme-accent: var(--theme-accent-2);
+		--paper: #fff;
+		--ink: #131313;
+		--dim: #626262;
+		--rule: #d8d8d8;
+		background: var(--paper);
+		color: var(--ink);
+		font:
+			clamp(0.875rem, 1.94vw, 1rem) / 1.62 "IBM Plex Mono",
+			monospace;
+		width: 86%;
+		max-width: 805px;
+		padding: clamp(26px, 5.4vw, 63px) 0 2.8em;
+	}
+	:global([data-theme="dark"] body.stage) {
+		--paper: #121212;
+		--ink: #fafafa;
+		--dim: #adadad;
+		--rule: #3c3c3c;
+	}
+	a {
+		text-underline-offset: 0.25em;
+	}
+	a:hover {
+		text-decoration: underline;
+	}
+	:is(header, nav, footer) {
+		display: flex;
+		align-items: center;
+	}
+	header {
+		scroll-margin-top: 6rem;
+		font-size: 0.92em;
+		gap: 1.6em;
+	}
+	nav {
+		margin-left: auto;
+		gap: 1.6em;
+	}
+	.logo {
+		width: 2.5em;
+	}
+	header :global(theme-toggle button) {
+		transition-property: box-shadow;
+	}
+	header :global(theme-toggle) {
+		margin: 0 -0.6em 0 0;
+	}
+	.contrast {
+		width: 1.55em;
+	}
+	:global([data-theme="dark"]) .contrast {
+		transform: rotate(180deg);
+	}
+	:global(body.stage [data-icon]) {
+		display: inline-block;
+		vertical-align: -0.15em;
+		margin-left: 0.23em;
+	}
+	footer {
+		gap: 1.6em;
+		margin-top: 3.9em;
+		font-size: 0.86em;
+	}
+	footer a:last-child {
+		margin-left: auto;
+	}
+
+	header :global(site-search) {
+		margin-inline: -0.65em;
+	}
+	header :global([data-open-modal] svg) {
+		width: 1.55em;
+		height: 1.55em;
+	}
+	:global(body.stage main) {
+		min-width: 0;
+		margin-top: 3.6em;
+	}
+	:global(.stage h1) {
+		font-size: clamp(1.5rem, 4.2vw, 2.25rem);
+		font-weight: 600;
+		line-height: 1.18;
+		letter-spacing: -0.06em;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	:global(.stage .section-label) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--ink);
+		padding-bottom: 0.65em;
+		margin-top: 3em;
+	}
+	:global(.stage .section-label h2) {
+		font-weight: 600;
+		font-size: 1.23em;
+		letter-spacing: -0.04em;
+	}
+	:global(.stage .section-label > :last-child:not(:first-child)) {
+		font-size: 0.87em;
+		color: var(--dim);
+	}
+	:global(.stage .section-label a:hover) {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+	@media (max-width: 580px) {
+		header,
+		nav,
+		footer {
+			gap: 1em;
+		}
+		:global(body.stage main) {
+			margin-top: 2.8em;
+		}
+	}
+	@media (max-width: 360px) {
+		footer {
+			gap: 0.8em;
+		}
+		header {
+			gap: 0.6em;
+		}
+		nav {
+			gap: 0.75em;
+		}
+		header :global(site-search) {
+			margin-inline: -0.25em;
+		}
+	}
+</style>

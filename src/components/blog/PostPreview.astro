@@ -1,25 +1,60 @@
 ---
-import type { HTMLTag, Polymorphic } from "astro/types";
 import type { CollectionEntry } from "astro:content";
 
 import { getPostSortDate } from "@/data/post";
+import { Icon } from "astro-icon/components";
 
 import FormattedDate from "../FormattedDate.astro";
 
-type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
+interface Props {
 	post: CollectionEntry<"post">;
 	withDesc?: boolean;
-};
-
-const { as: Tag = "div", post, withDesc = false } = Astro.props;
-const postDate = getPostSortDate(post);
+}
+const { post, withDesc = false } = Astro.props;
 ---
 
-<FormattedDate class="min-w-[120px] text-gray-600 dark:text-gray-400" date={postDate} />
-<Tag>
-	{post.data.draft && <span class="text-red-500">(Draft) </span>}
-	<a class="cactus-link" data-astro-prefetch href={`/posts/${post.slug}/`}>
-		{post.data.title}
+<li>
+	<a data-astro-prefetch href={`/posts/${post.slug}/`}>
+		<FormattedDate date={getPostSortDate(post)} dateTimeOptions={{ day: "2-digit" }} />
+		<span>{post.data.draft && "(Draft) "}{post.data.title}</span>
+		<Icon name="mdi:arrow-right" />
+		{withDesc && <p>{post.data.description}</p>}
 	</a>
-</Tag>
-{withDesc && <q class="line-clamp-3 italic">{post.data.description}</q>}
+</li>
+<style>
+	a {
+		display: grid;
+		grid-template-columns: 6.35em minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.45em 1em;
+		padding: 0.98em 0;
+		border-bottom: 1px dashed var(--rule);
+		font-size: 0.96em;
+		overflow-wrap: anywhere;
+	}
+	a:hover span {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+	a :global(time),
+	p {
+		font-size: 0.87em;
+		color: var(--dim);
+	}
+	a :global(svg) {
+		color: var(--dim);
+	}
+	p {
+		grid-column: 2;
+	}
+	@media (max-width: 580px) {
+		a {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0.3em;
+		}
+		a :global(time),
+		p {
+			grid-column: 1/3;
+		}
+	}
+</style>

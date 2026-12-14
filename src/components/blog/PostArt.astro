@@ -1,0 +1,33 @@
+---
+import TalkArt from "@/components/TalkArt.astro";
+
+interface Props {
+	slug: string;
+}
+const { slug } = Astro.props;
+
+// A small contour drawing for each essay, stable across builds.
+const seed = Array.from(slug).reduce((sum, c) => sum + c.charCodeAt(0), 0);
+const turns = 1 + (seed % 3);
+const phase = seed % 11;
+const lines = Array.from({ length: 31 }, (_, index) => {
+	const t = index / 30;
+	return Array.from({ length: 81 }, (_, i) => {
+		const x = i / 80;
+		const wave = Math.sin(Math.PI * x) * Math.sin(2 * Math.PI * (turns * x - t * 0.58) + phase);
+		const y = 52 + 70 * t + 39 * wave;
+		return `${i === 0 ? "M" : "L"}${30 + i * 3} ${y.toFixed(1)}`;
+	}).join("");
+});
+---
+
+{
+	slug === "evals-pyramid" ? (
+		<TalkArt diagram="pyramid" />
+	) : (
+		<svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 300 174">
+			<path d="M3 9h12m-6-6v12M285 9h12m-6-6v12M3 165h12m-6-6v12M285 165h12m-6-6v12" />
+			<path d={lines.join("")} stroke-width="1.25" />
+		</svg>
+	)
+}

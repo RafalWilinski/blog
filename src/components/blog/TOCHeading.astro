@@ -1,28 +1,45 @@
 ---
 import type { TocItem } from "@/utils";
-
 interface Props {
 	heading: TocItem;
 }
-
-const {
-	heading: { depth, slug, children, text },
-} = Astro.props;
+const { children, slug, text } = Astro.props.heading;
 ---
 
-<li class={`${depth > 2 ? "ms-2" : ""}`}>
-	<a
-		aria-label={`Scroll to section: ${text}`}
-		class={`block line-clamp-2 hover:text-accent ${depth <= 2 ? "mt-3" : "mt-2 text-[0.6875rem]"}`}
-		href={`#${slug}`}><span class="me-0.5">#</span>{text}</a
-	>
+<li>
+	<a href={`#${slug}`}>{text}</a>
 	{
-		!!children.length && (
+		children.length > 0 && (
 			<ul>
-				{children.map((subheading) => (
-					<Astro.self heading={subheading} />
+				{children.map((heading) => (
+					<Astro.self heading={heading} />
 				))}
 			</ul>
 		)
 	}
 </li>
+<style>
+	a {
+		color: var(--dim);
+		display: block;
+		padding: 0.42em 0;
+		line-height: 1.45;
+	}
+	a[aria-current] {
+		color: var(--ink);
+		font-weight: 500;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		a {
+			transition: color 180ms ease;
+		}
+	}
+	a:is(:hover, :focus-visible) {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	ul {
+		padding-left: 1em;
+	}
+</style>

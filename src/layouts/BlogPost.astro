@@ -5,7 +5,7 @@ import BlogHero from "@/components/blog/Hero.astro";
 import TOC from "@/components/blog/TOC.astro";
 import WebMentions from "@/components/blog/webmentions/index.astro";
 
-import BaseLayout from "./Base.astro";
+import BaseLayout from "./Stage.astro";
 
 interface Props {
 	post: CollectionEntry<"post">;
@@ -22,87 +22,204 @@ const { headings } = await post.render();
 ---
 
 <BaseLayout meta={{ articleDate, description, ogImage: socialImage, title }}>
-	<div class="gap-x-8 lg:flex lg:items-start">
-		{!!headings.length && <TOC headings={headings} />}
-		<article class="flex-grow break-words" data-pagefind-body>
-			<div id="blog-hero"><BlogHero content={post} /></div>
-			<div
-				class="prose prose-sm prose-cactus mt-12 prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent prose-headings:before:content-['#'] prose-th:before:content-none"
-			>
+	<article data-pagefind-body>
+		<BlogHero content={post} />
+		<div class="reading">
+			<TOC headings={headings} />
+			<div class="prose prose-cactus">
 				<slot />
-				<hr />
-				<p>
-					Found this insightful? If you're interested in my AI <a href="/consulting">consulting</a>,
-					please reach out to me via
-					<a href="mailto:raf.wilinski@gmail.com">email</a> or on <a
-						href="https://x.com/RafalWilinski">X</a
-					>
-				</p>
-				<WebMentions />
-				<div class="mt-8 border-t border-gray-200 pt-8 dark:border-gray-700">
-					<form
-						action="https://buttondown.com/api/emails/embed-subscribe/wilinski"
-						method="post"
-						class="embeddable-buttondown-form flex max-w-md flex-col gap-4"
-					>
-						<label for="email" class="text-md font-semibold"
-							>Liked it? Subscribe to my newsletter</label
-						>
-						<div class="flex gap-2">
-							<input
-								type="email"
-								name="email"
-								id="email"
-								placeholder="you@example.com"
-								class="flex-1 rounded-md border border-gray-300 px-4 py-2 dark:border-gray-700 dark:bg-gray-800"
-							/>
-							<input
-								type="submit"
-								value="Subscribe"
-								class="cursor-pointer rounded-md bg-accent px-4 py-2 font-semibold text-white hover:bg-accent/90"
-							/>
-						</div>
-						<input type="hidden" value="1" name="embed" />
-					</form>
-				</div>
 			</div>
-		</article>
-	</div>
-	<button
-		aria-label="Back to Top"
-		class="z-90 fixed bottom-8 end-4 flex h-10 w-10 translate-y-28 items-center justify-center rounded-full border-2 border-transparent bg-zinc-200 text-3xl opacity-0 transition-all duration-300 hover:border-zinc-400 data-[show=true]:translate-y-0 data-[show=true]:opacity-100 dark:bg-zinc-700 sm:end-8 sm:h-12 sm:w-12"
-		data-show="false"
-		id="to-top-btn"
-		><svg
-			aria-hidden="true"
-			class="h-6 w-6"
-			fill="none"
-			focusable="false"
-			stroke="currentColor"
-			stroke-width="2"
-			viewBox="0 0 24 24"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
-		</svg>
-	</button>
+		</div>
+		<div class="end" data-pagefind-ignore>
+			<WebMentions />
+			<p>
+				Interested in <a href="/consulting/">AI consulting</a>? Get in touch by <a
+					href="mailto:raf.wilinski@gmail.com">email</a
+				> or on <a href="https://x.com/RafalWilinski">X</a>.
+			</p>
+			<form
+				action="https://buttondown.com/api/emails/embed-subscribe/wilinski"
+				class="embeddable-buttondown-form"
+				method="post"
+			>
+				<label for="email">Get new posts by email</label>
+				<div>
+					<input
+						autocomplete="email"
+						id="email"
+						name="email"
+						placeholder="you@example.com"
+						required
+						type="email"
+					/>
+					<input type="submit" value="Subscribe" />
+				</div>
+				<input name="embed" type="hidden" value="1" />
+			</form>
+			<nav aria-label="Article navigation">
+				<a href="/posts/">← All writing</a>
+				<a href="#main-header">Back to top ↑</a>
+			</nav>
+		</div>
+	</article>
 </BaseLayout>
 
-<script>
-	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement;
-	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement;
-
-	function callback(entries: IntersectionObserverEntry[]) {
-		entries.forEach((entry) => {
-			// only show the scroll to top button when the heading is out of view
-			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
-		});
+<style>
+	.reading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 0;
 	}
-
-	scrollBtn.addEventListener("click", () => {
-		document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
-	});
-
-	const observer = new IntersectionObserver(callback);
-	observer.observe(targetHeader);
-</script>
+	.prose {
+		grid-column: 1;
+		min-width: 0;
+		width: 100%;
+		font-size: 1rem;
+		line-height: 1.8;
+		letter-spacing: -0.014em;
+		padding-top: 2.5rem;
+		overflow-wrap: anywhere;
+		--tw-prose-body: var(--ink);
+		--tw-prose-bold: var(--ink);
+		--tw-prose-headings: var(--ink);
+		--tw-prose-links: var(--ink);
+		--tw-prose-code: var(--ink);
+		--tw-prose-bullets: var(--dim);
+		--tw-prose-counters: var(--dim);
+		--tw-prose-quotes: var(--dim);
+		--tw-prose-th-borders: var(--dim);
+		--tw-prose-td-borders: var(--rule);
+		--tw-prose-hr: var(--rule);
+	}
+	.prose > :global(:is(h2, h3, h4)) {
+		font-weight: 600;
+		letter-spacing: -0.045em;
+		line-height: 1.35;
+		scroll-margin-top: 2rem;
+		text-wrap: pretty;
+	}
+	.prose > :global(h2) {
+		font-size: 1.45em;
+		margin-top: 2.25em;
+		padding-top: 1.2em;
+		border-top: 1px dashed var(--rule);
+	}
+	.prose > :global(h3) {
+		font-size: 1.18em;
+		margin-top: 2.2em;
+	}
+	.prose > :global(blockquote) {
+		font-weight: 400;
+		font-style: normal;
+		padding-left: 1.3em;
+		border-left: 2px solid var(--ink);
+	}
+	.prose :global(blockquote p::before),
+	.prose :global(blockquote p::after) {
+		content: none;
+	}
+	.prose :global(:not(pre) > code) {
+		font: inherit;
+		font-size: 0.92em;
+		letter-spacing: normal;
+		border: 1px solid var(--rule);
+		padding: 0.06em 0.28em;
+		box-decoration-break: clone;
+	}
+	.prose :global(:not(pre) > code::before),
+	.prose :global(:not(pre) > code::after) {
+		content: none;
+	}
+	.prose :global(pre) {
+		letter-spacing: normal;
+	}
+	.prose :global(:is(p, li) a),
+	.end a {
+		text-decoration: underline dotted;
+		text-underline-offset: 0.25em;
+	}
+	.prose :global(:is(p, li) a:hover),
+	.end a:hover {
+		text-decoration-style: solid;
+	}
+	.prose > :global(table) {
+		display: block;
+		overflow-x: auto;
+		overflow-wrap: normal;
+		max-width: 100%;
+		font-size: 0.875em;
+		font-variant-numeric: tabular-nums;
+	}
+	.prose :global(iframe) {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16/9;
+	}
+	.prose :global(img) {
+		max-width: 100%;
+		height: auto;
+	}
+	.end {
+		border-top: 1px solid var(--ink);
+		margin-top: 3em;
+		font-size: 0.94em;
+		padding-top: 1.75em;
+	}
+	form {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1em;
+		padding: 2em 0;
+		border-bottom: 1px dashed var(--rule);
+	}
+	label {
+		font-weight: 600;
+	}
+	form div {
+		display: flex;
+		min-width: 0;
+		max-width: 100%;
+	}
+	input {
+		border: 1px solid var(--ink);
+		padding: 0.65em 0.9em;
+		border-radius: 0;
+	}
+	input[type="email"] {
+		background: var(--paper);
+		min-width: 0;
+		flex: 1;
+	}
+	input[type="submit"] {
+		background: var(--ink);
+		color: var(--paper);
+		cursor: pointer;
+	}
+	input:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
+	}
+	.end nav {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 1.6em;
+	}
+	.end nav a {
+		text-decoration: none;
+	}
+	.end nav a:hover {
+		text-decoration: underline;
+	}
+	@media (max-width: 580px) {
+		.prose {
+			padding-top: 1.8rem;
+		}
+		.prose > :global(h2) {
+			font-size: 1.3em;
+		}
+		input[type="email"] {
+			font-size: 1rem;
+		}
+	}
+</style>

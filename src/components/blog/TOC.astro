@@ -8,15 +8,171 @@ import TOCHeading from "./TOCHeading.astro";
 interface Props {
 	headings: MarkdownHeading[];
 }
-
-const { headings } = Astro.props;
-
-const toc = generateToc(headings);
+const toc = generateToc(Astro.props.headings);
 ---
 
-<aside class="sticky top-20 order-2 -me-32 hidden basis-64 lg:block">
-	<h2 class="font-semibold">Table of Contents</h2>
-	<ul class="mt-4 text-xs">
-		{toc.map((heading) => <TOCHeading heading={heading} />)}
-	</ul>
-</aside>
+{
+	toc.length > 0 && (
+		<details data-pagefind-ignore id="contents">
+			<summary>Contents</summary>
+			<nav aria-label="Table of contents">
+				<ul>
+					{toc.map((heading) => (
+						<TOCHeading heading={heading} />
+					))}
+				</ul>
+			</nav>
+		</details>
+	)
+}
+
+<script>
+	document.addEventListener("astro:page-load", () => {
+		const contents = document.querySelector<HTMLDetailsElement>("#contents");
+		const nav = contents?.querySelector("nav");
+		if (!contents || !nav) return;
+
+		const wide = window.matchMedia("(min-width: 1240px)");
+		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const sections = Array.from(nav.querySelectorAll("a"), (link) => ({
+			heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+			link,
+		})).reverse();
+		let current: HTMLAnchorElement | undefined;
+
+		const trackSection = (reposition = false) => {
+			// Read from the bottom up so nested headings and large scroll jumps work alike.
+			const atEnd =
+				window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+			const line = Math.min(120, window.innerHeight * 0.2);
+			const next = sections.find(
+				({ heading }) => heading && (atEnd || heading.getBoundingClientRect().top <= line),
+			)?.link;
+			if (next !== current) {
+				current?.removeAttribute("aria-current");
+				current = next;
+				current?.setAttribute("aria-current", "location");
+				if (!current) contents.scrollTop = 0;
+			} else if (!reposition) return;
+			if (!current || !contents.open) return;
+
+			nav.style.setProperty("--marker-y", `${current.offsetTop}px`);
+			nav.style.setProperty("--marker-height", `${current.offsetHeight}px`);
+			if (!wide.matches) return;
+
+			// Keep long outlines in view without scrolling the article itself.
+			const item = current.getBoundingClientRect();
+			const panel = contents.getBoundingClientRect();
+			if (item.top < panel.top || item.bottom > panel.bottom) {
+				contents.scrollBy({
+					behavior: motion.matches ? "instant" : "smooth",
+					top: item.top - panel.top - (panel.height - item.height) / 2,
+				});
+			}
+		};
+
+		const syncLayout = () => {
+			contents.open = wide.matches;
+		};
+		syncLayout();
+		trackSection();
+		const observer = new ResizeObserver(() => trackSection(true));
+		observer.observe(nav);
+		observer.observe(contents);
+		observer.observe(document.body);
+		const controller = new AbortController();
+		const { signal } = controller;
+		window.addEventListener("scroll", () => trackSection(), { passive: true, signal });
+		wide.addEventListener("change", syncLayout, { signal });
+		contents.addEventListener("toggle", () => trackSection(true), { signal });
+		document.addEventListener(
+			"astro:before-swap",
+			() => {
+				controller.abort();
+				observer.disconnect();
+			},
+			{ once: true },
+		);
+	});
+</script>
+<style>
+	details {
+		font-size: 0.875rem;
+		border-bottom: 1px dashed var(--rule);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+		list-style: none;
+		padding: 1em 0;
+		cursor: pointer;
+		font-weight: 500;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::before {
+		content: "+";
+		font-size: 1.2em;
+		line-height: 1;
+	}
+	details[open] summary::before {
+		content: "−";
+	}
+	nav {
+		position: relative;
+		margin-bottom: 1em;
+	}
+	nav > ul {
+		border-left: 1px solid var(--rule);
+		padding-left: 0.95em;
+	}
+	nav::before {
+		content: "";
+		position: absolute;
+		top: 0.42em;
+		left: 0;
+		width: 2px;
+		height: calc(var(--marker-height, 1em) - 0.84em);
+		background: var(--ink);
+		transform: translateY(var(--marker-y, 0));
+		opacity: 0;
+	}
+	nav:has([aria-current])::before {
+		opacity: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		nav::before {
+			transition:
+				transform 230ms ease-out,
+				height 230ms ease-out,
+				opacity 150ms ease;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(html) {
+			scroll-behavior: auto;
+		}
+	}
+	@media (min-width: 1240px) {
+		details {
+			position: sticky;
+			top: 3rem;
+			align-self: start;
+			grid-row: 1;
+			grid-column: 2;
+			width: min(15rem, calc((100vw - 805px) / 2 - 3.5rem));
+			margin: 2.5rem 0 0 2rem;
+			border: 0;
+			font-size: 0.8rem;
+			max-height: calc(100dvh - 6rem);
+			overflow: auto;
+			scrollbar-width: thin;
+			overflow-wrap: anywhere;
+		}
+		summary {
+			padding: 0.25em 0 0.85em;
+		}
+	}
+</style>

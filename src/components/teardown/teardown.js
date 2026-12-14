@@ -1,6 +1,7 @@
 // @ts-nocheck
-(function(){
-'use strict';
+document.addEventListener('astro:page-load', () => {
+if (!document.querySelector('.td')) return;
+const resizeObservers = [];
 const root = document.documentElement;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r) => (r||document).querySelector(s);
@@ -42,18 +43,32 @@ function canvas(f, parent, hf){
   o.rs();
   o.clear = function(){ g.setTransform(o.d,0,0,o.d,0,0); g.clearRect(0,0,o.w,o.h); };
   o.pt = function(ev){ const r = c.getBoundingClientRect(); const p = ev.touches? ev.touches[0] : ev; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
-  new ResizeObserver(() => { if (o.rs()) f.draw(); }).observe(parent);
+  const observer = new ResizeObserver(() => { if (o.rs()) f.draw(); });
+  observer.observe(parent);
+  resizeObservers.push(observer);
   return o;
 }
 function redrawAll(){ readColors(); figs.forEach(f => { try { f.draw(); } catch(e){ console.error(e); } }); }
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
-new MutationObserver(redrawAll).observe(root, { attributes:true, attributeFilter:['data-theme','class','style'] });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
+const listeners = new AbortController();
+const scheme = matchMedia('(prefers-color-scheme: dark)');
+scheme.addEventListener('change', redrawAll, { signal: listeners.signal });
+const theme = new MutationObserver(redrawAll);
+theme.observe(root, { attributes:true, attributeFilter:['data-theme','class','style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+  if (!listeners.signal.aborted) redrawAll();
+});
 let last = 0;
 function loop(t){ const dt = Math.min(0.05, last ? (t-last)/1000 : 0); last = t;
   for (const f of figs){ if (f.visible && f.tick){ try { if (f.tick(dt) !== false) f.draw(); } catch(e){ console.error(e); f.tick = null; } } }
-  requestAnimationFrame(loop); }
-requestAnimationFrame(loop);
+  frame = requestAnimationFrame(loop); }
+let frame = requestAnimationFrame(loop);
+document.addEventListener('astro:before-swap', () => {
+  cancelAnimationFrame(frame);
+  listeners.abort();
+  theme.disconnect();
+  io.disconnect();
+  resizeObservers.forEach(observer => observer.disconnect());
+}, { once: true });
 function bindRange(id, fn){ const el = document.getElementById(id); const out = document.getElementById(id+'-out'); const h = () => { const r = fn(+el.value); if (out && r !== undefined) out.textContent = r; }; el.addEventListener('input', h); h(); return el; }
 function playBtn(btn, get, set){ const upd = () => { const p = get(); btn.textContent = p ? 'Pause' : 'Play'; btn.setAttribute('aria-pressed', p ? 'true':'false'); }; btn.addEventListener('click', () => { set(!get()); upd(); }); upd(); return upd; }
 // axis helper: draws light grid + labels. box={x,y,w,h}
@@ -617,7 +632,7 @@ fig('f-all', (f) => {
 (function(){
   const bar = document.getElementById('progress'); if (!bar) return;
   const upd = () => { const h = document.documentElement; const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, p)) + ')'; };
-  addEventListener('scroll', upd, { passive: true }); upd();
+  addEventListener('scroll', upd, { passive: true, signal: listeners.signal }); upd();
 })();
 
 // ───────── Specimen 6: idle time and the cache clock
@@ -814,4 +829,4 @@ fig('f-disk', (f) => {
   };
 });
 
-})();
+});
