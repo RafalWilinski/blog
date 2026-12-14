@@ -10,10 +10,12 @@ import { siteConfig } from "@/site-config";
 import { ViewTransitions } from "astro:transitions";
 
 interface Props {
+	bodyClass?: string;
 	meta: SiteMeta;
 }
 
 const {
+	bodyClass,
 	meta: { articleDate, description = siteConfig.description, ogImage, title },
 } = Astro.props;
 ---
@@ -23,14 +25,13 @@ const {
 		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
 		<ViewTransitions />
 	</head>
-	<body>
+	<body class={bodyClass}>
 		<ThemeProvider />
 		<SkipLink />
-		<Header />
-		<!-- <CalDotCom client:visible /> -->
+		<slot name="header"><Header /></slot>
 		<main id="main">
 			<slot />
 		</main>
-		<Footer />
+		<slot name="footer"><Footer /></slot>
 	</body>
 </html>
