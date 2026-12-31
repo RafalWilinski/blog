@@ -13,6 +13,9 @@
 		--theme-accent: 351deg 66% 48%;
 		--theme-accent-2: 0deg 0% 7%;
 		--theme-quote: 351deg 66% 48%;
+		--chart-1: #006d5b;
+		--chart-2: #a74213;
+		--chart-3: #6041b4;
 	}
 
 	:root[data-theme="dark"] {
@@ -23,6 +26,9 @@
 		--theme-accent: 159deg 64% 45%;
 		--theme-accent-2: 0deg 0% 93%;
 		--theme-quote: 102deg 100% 86%;
+		--chart-1: #64cdb4;
+		--chart-2: #f39c70;
+		--chart-3: #b5a3f8;
 	}
 
 	html {
@@ -31,6 +37,15 @@
 
 	body {
 		@apply mx-auto flex min-h-screen max-w-4xl flex-col bg-bgColor px-8 pt-16 font-mono text-sm font-normal text-textColor antialiased;
+	}
+
+	/* Prevent double-tap-to-zoom delay on interactive controls for mobile users. */
+	button,
+	summary,
+	select,
+	input[type="submit"],
+	input[type="button"] {
+		touch-action: manipulation;
 	}
 
 	.prose {

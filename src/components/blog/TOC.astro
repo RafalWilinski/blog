@@ -56,8 +56,9 @@ const toc = generateToc(Astro.props.headings);
 			} else if (!reposition) return;
 			if (!current || !contents.open) return;
 
+			const pad = parseFloat(getComputedStyle(nav).fontSize) * 0.84;
 			nav.style.setProperty("--marker-y", `${current.offsetTop}px`);
-			nav.style.setProperty("--marker-height", `${current.offsetHeight}px`);
+			nav.style.setProperty("--marker-scale", `${Math.max(4, current.offsetHeight - pad)}`);
 			if (!wide.matches) return;
 
 			// Keep long outlines in view without scrolling the article itself.
@@ -134,9 +135,10 @@ const toc = generateToc(Astro.props.headings);
 		top: 0.42em;
 		left: 0;
 		width: 2px;
-		height: calc(var(--marker-height, 1em) - 0.84em);
+		height: 1px;
 		background: var(--ink);
-		transform: translateY(var(--marker-y, 0));
+		transform-origin: top;
+		transform: translateY(var(--marker-y, 0)) scaleY(var(--marker-scale, 16));
 		opacity: 0;
 	}
 	nav:has([aria-current])::before {
@@ -146,7 +148,6 @@ const toc = generateToc(Astro.props.headings);
 		nav::before {
 			transition:
 				transform 230ms ease-out,
-				height 230ms ease-out,
 				opacity 150ms ease;
 		}
 	}
